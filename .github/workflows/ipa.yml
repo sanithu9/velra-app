@@ -1,0 +1,20 @@
+name: Build IPA
+on: [push, workflow_dispatch]
+jobs:
+  ipa:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -e
+          mkdir -p Payload/Velra.app
+          xcrun -sdk iphoneos swiftc -target arm64-apple-ios15.0 main.swift -o Payload/Velra.app/Velra
+          cp Info.plist Payload/Velra.app/
+          cp AppIcon60x60@*.png Payload/Velra.app/ 2>/dev/null || true
+          cp icon-512.jpg Payload/Velra.app/ 2>/dev/null || cp icon-512.png Payload/Velra.app/ 2>/dev/null || true
+          cp web/index.html Payload/Velra.app/
+          (cd Payload && zip -r ../Velra-unsigned.ipa .)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Velra-ipa
+          path: Velra-unsigned.ipa
